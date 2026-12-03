@@ -1,0 +1,22 @@
+[project]
+name = "agriculture-monitoring"
+version = "0.1.0"
+description = "Agriculture image ingestion and RGB crop monitoring pipeline"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "python-multipart>=0.0.9",
+  "sqlalchemy>=2.0",
+  "psycopg[binary]>=3.2",
+  "python-dotenv>=1.0",
+  "firebase-admin>=6.5",
+  "opencv-python-headless>=4.10",
+  "numpy>=1.26",
+  "pillow>=10.4",
+  "requests>=2.34.2",
+  "onvif-zeep>=0.2.12",
+]
+
+[tool.uv]
+package = false
