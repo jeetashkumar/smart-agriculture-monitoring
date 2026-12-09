@@ -24,3 +24,18 @@ def update_incoming(image_id: str, values: dict):
 def get_processed_ref():
     init_firebase()
     return db.reference("/agriculture/processed")
+
+# delete the firebase records under /agriculture/incoming
+def get_incoming_ref():
+    return db.reference("/agriculture/incoming")
+
+
+def delete_all_incoming_records():
+    """
+    Delete all records under /agriculture/incoming
+    from Firebase Realtime Database.
+    """
+    incoming_ref = get_incoming_ref()
+    incoming_ref.delete()
+
+    print("All incoming Firebase records deleted successfully.")
