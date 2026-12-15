@@ -1,13 +1,17 @@
 
+
 # directories
 captured_frames/*
 credentials/*
 temp_uploads/*
 
+
 #venv
 * .venv
 
-# images & other 
+
+# images & other
+
 
 *.jpg
 * .pngcredentials/firebase-service-account.json
@@ -18,4 +22,5 @@ __pycache__/
 .venv/
 __pycache__/
 credentials/firebase-service-account.json
+credentials/
 credentials/
