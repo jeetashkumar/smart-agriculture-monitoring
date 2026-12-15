@@ -8,7 +8,19 @@ The platform is designed to support multiple users, farms, fields, and cameras.
 
 ---
 
-## 1. System Architecture
+## Features
+
+Automated Image Capture: Scheduled field image capture using ESP32 and an IMOU camera.
+Firebase Integration: Receives and manages incoming camera images.
+Image Processing: Extracts vegetation and color-based indices, including ExG, VARI, and GLI.
+Image Storage: Stores original and processed image references.
+Farm Monitoring: Organizes monitoring data by farm, field, and camera.
+REST API: Provides endpoints for image uploads, processing results, and authentication.
+Database Integration: Stores processed monitoring data in Neon PostgreSQL.
+
+---
+
+## System Architecture
 
 ### Main Data Flow
 
@@ -66,7 +78,7 @@ IMOU Cruiser SC IP Camera
 
 ---
 
-## 2. Repository Structure
+## Repository Structure
 
 ```text
 smart-agriculture-monitoring/
@@ -101,7 +113,7 @@ The actual repository may contain additional modules as development progresses.
 
 ---
 
-## 3. Requirements
+## Requirements
 
 ### Hardware
 
@@ -125,7 +137,7 @@ The actual repository may contain additional modules as development progresses.
 
 ---
 
-## 4. Backend Installation
+## Backend Installation
 
 Clone the repository:
 
@@ -172,7 +184,7 @@ Alternatively, run commands using `uv run` without manually activating the envir
 
 ---
 
-## 5. Environment Configuration
+## Environment Configuration
 Create the environment file:
 
 ```bash
@@ -233,7 +245,7 @@ Use the actual values from your Firebase and Neon projects.
 
 ---
 
-## 6. Firebase Configuration
+## Firebase Configuration
 Enable the following services in Firebase Console:
 
 1. Firebase Authentication, if required by the ESP32 email/password authentication method.
@@ -276,13 +288,13 @@ Firebase Storage should be used for long-term image files rather than keeping la
 
 ---
 
-## 7. ESP32 Camera Capture and Upload
+## ESP32 Camera Capture and Upload
 
 The ESP32 connects to the IMOU camera through its HTTP snapshot endpoint.
 Current camera configuration:
 
 ```text
-Camera IP: 192.168.100.2
+Camera IP: 192.160.100.0
 HTTP Port: 80
 Snapshot endpoint:
 /onvifsnapshot/media_service/snapshot?channel=1&subtype=0
@@ -328,14 +340,6 @@ If the main-stream JPEG is too large, lower the camera snapshot resolution/quali
 ### Arduino Libraries
 Install the compatible ESP32 Arduino board package and required libraries:
 - ArduinoJson
-- ESP32 WiFi
-- ESP32 HTTPClient
-- ESP32 WiFiClientSecure
-- ESP32 Preferences
-- ESP32 MD5Builder
-- ESP32 SHA2Builder
-
-The MD5 and SHA-256 implementations must match the installed Arduino-ESP32 core version.
 
 ### Upload Procedure
 1. Open Arduino IDE.
@@ -348,31 +352,9 @@ The MD5 and SHA-256 implementations must match the installed Arduino-ESP32 core 
 8. Verify Firebase authentication.
 9. Verify a successful image upload.
 
-Expected startup messages:
-
-```text
-Wi-Fi connected.
-Synchronizing Karachi time...
-Karachi time: YYYY-MM-DD HH:MM:SS PKT
-Setup completed.
-Waiting for the next eligible hourly capture.
-```
-
-Expected successful upload:
-
-```text
-Scheduled hourly capture: YYYY-MM-DD HH:00 PKT
-Signing in to Firebase...
-Firebase Authentication successful.
-JPEG captured.
-Firebase upload successful.
-```
-
-The exact messages depend on the firmware version.
-
 ---
 
-## 8. Firebase Image Queue
+## Firebase Image Queue
 There are two possible ingestion methods. They should not be mixed without corresponding changes to the worker.
 
 ### Method A: Current ESP32 Base64 Upload
@@ -424,14 +406,14 @@ Example queue record:
   "status": "pending"
 }
 ```
-
+ 
 The worker downloads the binary image from Storage.
 
 **Recommendation:** Use Method B for long-term deployment because Realtime Database is intended for queue metadata and application state, not as a long-term image archive.
 
 ---
 
-## 9. Start FastAPI Backend
+## Start FastAPI Backend
 
 From the project root:
 
@@ -469,7 +451,7 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## 10. Start the Background Worker
+## Start the Background Worker
 
 Open another terminal:
 
@@ -513,7 +495,7 @@ A five-second polling interval is a configuration value, not a requirement to do
 
 ---
 
-## 11. Test Image Upload Through FastAPI
+## Test Image Upload Through FastAPI
 
 The API can also accept a JPEG directly from a PC.
 
@@ -531,7 +513,7 @@ This route is useful for testing image processing independently of the ESP32.
 
 ---
 
-## 12. Image Processing
+## Image Processing
 
 The current RGB image analyzer calculates preliminary vegetation indicators.
 
@@ -567,71 +549,7 @@ Future crop-specific weed and disease detection models can be integrated into th
 
 ---
 
-## 13. Database Architecture
-
-Neon PostgreSQL is the main application database.
-
-It stores structured information such as:
-
-- User accounts
-- Farms
-- Fields
-- Camera associations
-- Image metadata
-- Image processing status
-- RGB analysis metrics
-- Original image paths
-- Annotated image paths
-- Historical analysis results
-
-Firebase is used for camera ingestion, queue management and image storage.
-
-The frontend should retrieve processed data through FastAPI rather than reading raw ESP32 image payloads directly.
-
-One user can have multiple farms, and each farm can have multiple fields and cameras.
-
-Existing image-processing tables should remain compatible when adding authentication and farm ownership functionality.
-
----
-
-## 14. Frontend Integration
-
-The AgriVision frontend is built with Next.js and React.
-
-The frontend communicates with FastAPI.
-
-Example development commands:
-
-```bash
-cd ~/Desktop/smart-agriculture-frontend
-npm install
-npm run dev
-```
-
-Open:
-
-```text
-http://localhost:3000
-```
-
-The frontend should display:
-
-- User-specific farms
-- Farm and field selection
-- Camera information
-- Original images
-- Annotated images
-- Selected-time image results
-- RGB vegetation metrics
-- Historical trends
-- Overall farm reports
-- Future weed and disease detection modules
-
-Neon-backed authentication should be used for frontend login, signup and password reset. Firebase device authentication is separate from frontend user authentication.
-
----
-
-## 15. Network and Connectivity Checks
+## Network and Connectivity Checks
 
 ### Check backend health
 
@@ -679,99 +597,7 @@ ps aux | grep app.worker
 
 ---
 
-## 16. Troubleshooting
-
-### ESP32: Firebase sign-in failed, HTTP -1
-
-HTTP -1 usually indicates a connection-level failure rather than an HTTP authentication response.
-
-Check:
-
-- Wi-Fi connection.
-- DNS resolution.
-- Firebase HTTPS connectivity.
-- Available free heap.
-- Largest contiguous heap block.
-- TLS handshake timeout.
-- Firebase API key and network configuration.
-
-Authenticate before allocating the JPEG buffer to reduce memory pressure.
-
-### ESP32: JPEG exceeds available RAM
-
-The main-stream snapshot may be too large for ESP32-WROOM.
-
-Check:
-
-- Camera snapshot resolution.
-- JPEG quality.
-- Content-Length.
-- Largest free heap block.
-
-Do not increase the memory limit without measuring actual available memory.
-
-### Python worker: Firebase read timeout
-
-If the worker times out while accessing:
-
-```text
-/agriculture/incoming.json
-```
-
-it may be downloading a large collection containing Base64 images.
-
-The worker should retrieve only pending records or use a more efficient queue design.
-
-### FastAPI: Database connection error
-
-Check:
-
-- `DATABASE_URL`.
-- Neon database availability.
-- SSL connection settings.
-- Network connectivity.
-
-### Firebase permission denied
-
-Check:
-
-- Firebase authentication.
-- Realtime Database rules.
-- Firebase Storage rules.
-- Service-account permissions.
-- ID token validity.
-
----
-
-## 17. Long-Term Deployment Recommendations
-
-The target deployment is continuous field monitoring for a month or longer.
-
-Recommended practices:
-
-1. Capture one image per hour, giving 24 scheduled images per day.
-2. Synchronize the clock using NTP.
-3. Use Karachi timezone (UTC+05:00).
-4. Persist the last successful capture slot in ESP32 Preferences.
-5. Retry temporary network failures.
-6. Monitor available heap before JPEG allocation.
-7. Avoid storing images in ESP32 internal flash.
-8. Use Firebase Storage for original and annotated JPEGs.
-9. Keep Realtime Database records lightweight.
-10. Run the worker continuously using a process manager such as systemd.
-11. Log upload failures and processing errors.
-12. Test the full system continuously for at least 24–72 hours before field deployment.
-
-**Important limitations:**
-
-- The current ESP32 firmware has no persistent JPEG queue. Images missed during a long Wi-Fi outage cannot automatically be recovered.
-- Preferences can preserve scheduling metadata but cannot replace an SD card or image-storage queue.
-- A stable power supply and reliable Wi-Fi are essential.
-- A month-long deployment should be validated under actual field conditions before being considered reliable.
-
----
-
-## 18. Useful Development Commands
+## Useful Development Commands
 
 ### Backend
 
@@ -800,33 +626,3 @@ curl http://127.0.0.1:8000/health
 # Run tests, if configured
 uv run pytest
 ```
-
-### Frontend
-
-```bash
-cd ~/Desktop/smart-agriculture-frontend
-
-npm install
-npm run dev
-npm run build
-```
-
-### Git
-
-```bash
-# Check changes
-git status
-
-# Review changes
-git diff
-
-# Stage README
-git add README.md
-
-# Commit
-git commit -m "Update AgriVision documentation"
-
-# Push
-git push origin main
-```
-
