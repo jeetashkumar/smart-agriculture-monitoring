@@ -17,7 +17,7 @@
     - ArduinoJson
     - ESP32 Arduino core (WiFi, HTTPClient, Preferences, SHA2Builder)
 */
-
+ 
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <WiFiClientSecure.h>
@@ -34,11 +34,11 @@
 // ============================================================
 
 // Wi-Fi
-const char* WIFI_SSID     = "NCAI";
-const char* WIFI_PASSWORD = "nedcisncai";
+const char* WIFI_SSID     = "Jazz 4G MIFI_6DCC";
+const char* WIFI_PASSWORD = "22978554";
 
 // IMOU camera
-const char* CAMERA_IP       = "192.168.100.2";
+const char* CAMERA_IP       = "192.168.2.102";
 const uint16_t CAMERA_PORT  = 80;
 const char* CAMERA_USERNAME = "admin";
 const char* CAMERA_PASSWORD = "L2DEDD2E";

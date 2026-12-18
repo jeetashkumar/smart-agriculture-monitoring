@@ -11,11 +11,17 @@ The platform is designed to support multiple users, farms, fields, and cameras.
 ## Features
 
 Automated Image Capture: Scheduled field image capture using ESP32 and an IMOU camera.
+
 Firebase Integration: Receives and manages incoming camera images.
+
 Image Processing: Extracts vegetation and color-based indices, including ExG, VARI, and GLI.
+
 Image Storage: Stores original and processed image references.
+
 Farm Monitoring: Organizes monitoring data by farm, field, and camera.
+
 REST API: Provides endpoints for image uploads, processing results, and authentication.
+
 Database Integration: Stores processed monitoring data in Neon PostgreSQL.
 
 ---
